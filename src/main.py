@@ -1,7 +1,7 @@
 import sys
 import os
 
-# إضافة مجلد المشروع الرئيسي إلى المسار للتعرف على الحزم
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.logic import SecurityTriageAnalyzer
