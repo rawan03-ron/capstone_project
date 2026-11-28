@@ -12,16 +12,16 @@
 
 ## 1. Project Overview
 
-An automated Command Line Interface (CLI) security tool built in **Python** for **Digital Forensics and Incident Response (DFIR)** and **SOC Tier-1/Tier-2 triage**. The tool ingests Linux authentication logs (`auth.log`), verifies forensic evidence integrity using cryptographic hashing, detects brute-force attack patterns (`MITRE ATT&CK T1110`), flags anomalous security events, and generates structured CSV audit reports for incident documentation and compliance review.
+An automated Command Line Interface (CLI) security tool built in **Python** for **Digital Forensics and Incident Response (DFIR)** and **SOC Tier-1/Tier-2 triage**. The tool ingests Linux authentication logs (`auth.log`), verifies forensic evidence integrity using cryptographic `SHA-256` hashing, scans for high-risk security keywords, detects brute-force attack patterns (`MITRE ATT&CK T1110`), and generates structured CSV audit reports (`triage_report.csv`) for incident documentation and compliance review.
 
 ---
 
 ## 2. Core Features
 
 * **🔐 Forensic Evidence Integrity (`SHA-256`):** Computes and logs the `SHA-256` cryptographic hash of target log files prior to parsing to maintain chain-of-custody standards.
-* **🚨 Automated Brute-Force Detection (`T1110`):** Parses authentication records to identify source IP addresses exceeding configurable failed login thresholds.
-* **🔎 Anomaly & Keyword Flagging:** Scans log entries against customizable high-risk security indicators (e.g., `Failed password`, `Invalid user`, `sudo`, `session opened`).
-* **📊 Structured CSV Reporting:** Automatically exports triaged findings, offending IP metrics, and timestamps into clean CSV reports for SIEM ingestion or GRC audit trails.
+* **🔎 Anomaly & Keyword Flagging:** Scans log entries against high-risk security indicators (`CRITICAL`, `Unauthorized`) to surface immediate security alerts.
+* **🚨 Automated Brute-Force Detection (`T1110`):** Parses authentication records to identify source IP addresses exceeding configurable failed login thresholds (`Threshold > 2`).
+* **📊 Structured CSV Reporting:** Automatically exports triaged findings, offending IP metrics, and integrity hashes into `data/triage_report.csv` for SIEM ingestion or GRC audit trails.
 
 ---
 
@@ -29,11 +29,20 @@ An automated Command Line Interface (CLI) security tool built in **Python** for 
 
 ```text
 capstone_project/
-├── data/                   # Sample authentication logs (auth.log) & exported CSV triage reports
-├── src/                    # Core Python CLI source code modules (hashing, log parser, reporter)
-├── requirements.txt        # Python dependencies
-├── .gitignore              # Git exclusion rules
-└── README.md               # Project documentation
+├── data/
+│   ├── auth.log                    # Sample Linux authentication log file
+│   └── triage_report.csv           # Generated forensic triage summary report
+├── images/
+│   ├── 01-cli-triage-execution.png # Live CLI execution & hash verification output
+│   └── 02-csv-triage-report.png    # Structured CSV audit report output
+├── src/
+│   ├── __init__.py                 # Package initializer
+│   ├── main.py                     # CLI entry point & execution workflow
+│   ├── logic.py                    # Core brute-force & keyword detection engine
+│   └── utils.py                    # SHA-256 hashing & CSV export utilities
+├── requirements.txt                # Python dependencies (pandas, requests)
+├── .gitignore                      # Git exclusion rules
+└── README.md                       # Project documentation
 ```
 
 ---
@@ -41,8 +50,7 @@ capstone_project/
 ## 4. Installation & Usage
 
 ### Prerequisites
-* Python 3.8 or higher
-* Linux / Windows terminal environment
+* Python 3.8 or higher (`pandas`, `requests`)
 
 ### Quick Start
 1. **Clone the repository:**
@@ -60,27 +68,17 @@ capstone_project/
    ```bash
    python src/main.py
    ```
-   *(Note: Check `src/` for the main entry script filename if named differently, such as `analyzer.py` or `triage.py`).*
+   *(On Windows environments using the Python Launcher, run `py src/main.py`)*
 
 ---
 
-## 5. Sample Triage Output
+## 5. Execution & Evidence Gallery
 
-```text
-============================================================
-   END-TO-END DFIR TRIAGE & LOG SECURITY ANALYZER
-============================================================
-[+] Target Log File : data/auth.log
-[+] SHA-256 Hash    : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-[+] Status          : Integrity Verified
+### Live CLI Execution & Integrity Verification
+![CLI Triage Execution](images/01-cli-triage-execution.png)
 
-[!] Brute-Force Alert (MITRE T1110):
-    -> Source IP: 192.168.1.105 | Failed Attempts: 18 (Threshold Exceeded)
-    -> Source IP: 10.0.2.44     | Failed Attempts: 12 (Threshold Exceeded)
-
-[+] Exported Triage Report -> data/triage_report.csv
-============================================================
-```
+### Exported Forensic CSV Triage Report
+![CSV Triage Report](images/02-csv-triage-report.png)
 
 ---
 
@@ -88,4 +86,4 @@ capstone_project/
 
 This tool directly supports technical security controls across major governance frameworks:
 * **ISO/IEC 27001:2022 (Control A.8.15 — Logging & A.8.16 — Monitoring Activities):** Automates log review, anomaly detection, and tamper-evident log integrity verification.
-* **NIST SP 800-61 (Incident Handling Guide):** Accelerates the **Detection & Analysis** phase by triaging raw authentication telemetry into actionable indicators of compromise (IoCs).
+* **NIST SP 800-61 (Incident Handling Guide):** Accelerates the **Detection & Analysis** phase by triaging raw authentication telemetry into actionable indicators of compromise (IoCs
